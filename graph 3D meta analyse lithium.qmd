@@ -1,0 +1,162 @@
+---
+title: "Figure 3D meta analyse lithium"
+author: "Laurine"
+format: html
+editor: visual
+type: website
+website:
+  title: "Mes graphiques"
+  navbar:
+    left:
+      - href: graph-3D-meta-analyse-lithium.qmd
+        text: "Graphique 3D"
+---
+
+```{r}
+#| echo: false
+#| output: false
+library(plotly)
+library(dplyr)
+library(akima)
+#data 
+```
+
+## Tableau de données
+
+```{r}
+#| echo: false
+#| output: true
+data <- data.frame(
+  Etude = c(1, 1, 1, 5, 2, 4, 5, 6, 6, 6, 3, 3, 3, 7, 7, 7, 5, 1, 1, 1, 5, 2, 4, 5, 6, 6, 6, 3, 3, 3, 7, 7, 7, 5, 1, 1, 1, 5, 2, 4, 5, 6, 6, 6, 3, 3, 3, 5),
+  category = c(rep("damage", 17), rep("defense", 17), rep("metabolism", 14)),
+  Concentration = c(109, 252, 620, 200, 250, 300, 200, 100, 200, 750, 200, 400, 800, 100, 1000, 10000, 200, 109, 252, 620, 200, 250, 300, 200, 100, 200, 750, 200, 400, 800, 100, 1000, 10000, 200, 109, 252, 620, 200, 250, 300, 200, 100, 200, 750, 200, 400, 800, 200),
+  Days = c(28, 28, 28, 14, 28, 28, 14, 28, 28, 28, 14, 14, 14, 21, 21, 21, 14, 28, 28, 28, 14, 28, 28, 14, 28, 28, 28, 14, 14, 14, 21, 21, 21, 14, 28, 28, 28, 14, 28, 28, 14, 28, 28, 28, 14, 14, 14, 14),
+  salinity = c(0, 0, 0, 20, 30, 30, 30, 30, 30, 30, 32, 32, 32, 33, 33, 33, 40, 0, 0, 0, 20, 30, 30, 30, 30, 30, 30, 32, 32, 32, 33, 33, 33, 40, 0, 0, 0, 20, 30, 30, 30, 30, 30, 30, 32, 32, 32, 40),
+  Hedges_g = c(0.34, 0.17, 0.25, -0.42, -0.51, 0.88, -2.00, 1.11, 0.73, -0.82, 1.115, 2.71, 3.11, 1.35, 0.83, 1.88, -0.87, -0.82, -0.51, -0.58, -1.00, 0.42, -0.09, -1.67, 6.05, -0.40, -1.85, 1.11, 2.09, 1.99, 0.06, -0.20, -0.36, -0.25, -0.04, 0.08, -0.10, -2.32, 0.89, 0.12, 0.55, -0.98, -1.02, -0.49, 0.25, 1.41, 0.23, 0.77),
+  CI_low = c(-0.975, -1.135, -1.05, -1.80, -2.13, -0.57, -3.93, -0.41, -1.06, -2.55, -0.83, -0.175, -0.025, -0.26, -0.60, 0.04, -2.30, -2.19, -1.83, -1.89, -2.99, -0.95, -1.58, -3.71, 1.86, -2.46, -4.18, -0.83, -0.45, -0.62, -1.28, -1.48, -1.64, -1.79, -1.36, -1.24, -1.41, -4.68, -0.57, -1.20, -1.36, -3.27, -2.54, -2.14, -1.29, -0.26, -1.22, -0.67),
+  CI_high = c(1.62, 1.455, 1.52, 1.01, 1.10, 2.24, -0.01, 2.54, 2.52, 0.92, 3.075, 5.665, 6.325, 2.87, 2.19, 3.62, 0.62, 0.62, 0.86, 0.785, 0.98, 1.76, 1.42, 0.38, 10.26, 1.66, 0.45, 3.04, 4.64, 4.61, 1.39, 1.10, 0.96, 1.29, 1.28, 1.39, 1.21, 0.04, 2.27, 1.43, 2.39, 1.25, 0.57, 1.16, 1.79, 2.98, 1.66, 2.12)
+)
+print(data)
+```
+
+## Graphiques
+
+Dommages
+
+```{r}
+#| output: false
+# Filtrer pour damage
+data_damage <- data %>% filter(category == "damage")
+
+# Interpolation pour créer une grille continue
+interp_damage <- with(data_damage, 
+                      interp(x = salinity, 
+                             y = Concentration, 
+                             z = Hedges_g,
+                             duplicate = "mean",
+                             nx = 50, ny = 50))
+```
+
+```{r}
+# Créer la surface 3D 
+fig1 <- plot_ly(x = interp_damage$x, 
+                y = interp_damage$y, 
+                z = interp_damage$z,
+                type = "surface",
+                colorscale = "Reds",
+                reversescale = T,
+                colorbar = list(title = "Hedges_g")) %>%
+  layout(
+    title = "3D Surface - Damage",
+    scene = list(
+      xaxis = list(title = "Salinity (ppt)", autorange = "reversed"),
+      yaxis = list(title = "Concentration", autorange = "reversed",type="log10"),
+      zaxis = list(title = "Hedges_g"),
+      camera = list(eye = list(x = 1.5, y = 1.5, z = 1.3))
+    )
+  )
+
+fig1
+```
+
+Défenses
+
+```{r}
+#| output: false
+# Filtrer pour defense
+data_defense <- data %>% filter(category == "defense")
+
+# Interpolation pour créer une grille continue
+interp_defense <- with(data_defense, 
+                      interp(x = salinity, 
+                             y = Concentration, 
+                             z = Hedges_g,
+                             duplicate = "mean",
+                             nx = 50, ny = 50))
+```
+
+```{r}
+# Créer la surface 3D 
+fig2 <- plot_ly(x = interp_defense$x, 
+                y = interp_defense$y, 
+                z = interp_defense$z,
+                type = "surface",
+                colorscale = "Greens",
+                colorbar = list(title = "Hedges_g")) %>%
+  layout(
+    title = "3D Surface - Defense",
+    scene = list(
+      xaxis = list(title = "Salinity (ppt)",autorange = "reversed"),
+      yaxis = list(title = "Concentration",autorange = "reversed"),
+      zaxis = list(title = "Hedges_g"),
+      camera = list(eye = list(x = 1.5, y = 1.5, z = 1.3))
+    )
+  )
+
+fig2
+```
+
+Métabolisme
+
+```{r}
+#| output: false
+# Filtrer pour une catégorie (exemple: damage)
+data_metabolism <- data %>% filter(category == "metabolism")
+
+# Interpolation pour créer une grille continue
+interp_metabolism <- with(data_metabolism, 
+                      interp(x = salinity, 
+                             y = Concentration, 
+                             z = Hedges_g,
+                             duplicate = "mean",
+                             nx = 50, ny = 50))
+```
+
+```{r}
+# Créer la heatmap 3D surface
+fig3 <- plot_ly(x = interp_metabolism$x, 
+                y = interp_metabolism$y, 
+                z = interp_metabolism$z,
+                type = "surface",
+                colorscale = "Blues",
+                colorbar = list(title = "Hedges_g")) %>%
+  layout(
+    title = "3D Surface - Metabolism",
+    scene = list(
+      xaxis = list(title = "Salinity (ppt)", autorange = "reversed"),
+      yaxis = list(title = "Concentration", autorange = "reversed",type="log10"),
+      zaxis = list(title = "Hedges_g"),
+      camera = list(eye = list(x = 1.5, y = 1.5, z = 1.3))
+    )
+  )
+
+fig3
+
+echo "# laurine-rapository" >> README.md
+git init
+git add README.md
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/L-ine-21/laurine-rapository.git
+git push -u origin main
+```
